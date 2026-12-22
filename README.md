@@ -126,6 +126,8 @@ console.log(result);
 // Output: -1
 ```
 
+> **Note:** Each text is replaced by a 32-bit hash before the computation. Equal arrays give 1, but another value says nothing about how alike the words are: use `jaccardSimilarity` or `getPercentOfSimilarities` for that.
+
 ## Spearman rank correlation coefficient
 
 The `spearmanCorrelation` function returns the Pearson correlation of the ranks. It measures how well the relation between two arrays is increasing (1) or decreasing (-1), even if it is not linear. Tied values share the average of their ranks. It is 0 by convention when all the values of an array are identical, and `NaN` when a value is `NaN`.
