@@ -14,7 +14,8 @@
 
 ### BREAKING CHANGES
 
-* was not released at all.
+* The correlations return `NaN` when a dataset holds `NaN`, an infinite or a missing value, also next to a constant dataset, where they returned 0.
+* `findSimilarities` keeps elements that are arrays whole instead of flattening them, and `getPercentOfSimilarities` counts the holes of sparse arrays.
 
 # [1.2.0](https://github.com/maxgfr/similarities/compare/v1.1.2...v1.2.0) (2026-12-22)
 
