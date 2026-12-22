@@ -26,6 +26,35 @@ export function pearsonCorrelationString(
 }
 
 /**
+ * Spearman rank correlation coefficient: the Pearson correlation of the ranks.
+ *
+ * It measures how well the relation between the datasets is increasing (1) or
+ * decreasing (-1), even if it is not linear. Tied values share the average of
+ * their ranks.
+ *
+ * @param data1 - First dataset
+ * @param data2 - Second dataset, paired with the first one by position
+ * @returns The coefficient, from -1 to 1. It is 0 by convention when all the
+ *          values of a dataset are identical, and NaN when a value is NaN
+ * @throws Error if the datasets are empty, missing or of different lengths
+ *
+ * @example
+ * ```typescript
+ * spearmanCorrelation([1, 2, 3, 4], [1, 10, 100, 1000]); // Returns 1
+ * ```
+ */
+export function spearmanCorrelation(data1: number[], data2: number[]): number {
+  validateDatasets(data1, data2);
+
+  // NaN has no rank
+  if (data1.some(Number.isNaN) || data2.some(Number.isNaN)) {
+    return NaN;
+  }
+
+  return correlate(averageRanks(data1), averageRanks(data2));
+}
+
+/**
  * Cosine similarity of two vectors: the cosine of the angle between them, which
  * compares their directions and ignores their lengths.
  *
@@ -121,6 +150,17 @@ function scale(data: number[]): number[] {
   // Math.log2 rounds up to 1024 near the largest double, and 2 ** 1024 is Infinity
   const factor = 2 ** Math.min(1023, Math.floor(Math.log2(largest)));
   return data.map((value) => value / factor);
+}
+
+// Rank of each value from 1, tied values sharing the average of their ranks
+function averageRanks(data: number[]): number[] {
+  const order = data.map((_, index) => index).sort((a, b) => data[a] - data[b]);
+  const ranks = new Array<number>(data.length);
+  for (let start = 0, end = 0; start < order.length; start = end) {
+    while (end < order.length && data[order[end]] === data[order[start]]) end++;
+    for (let i = start; i < end; i++) ranks[order[i]] = (start + 1 + end) / 2;
+  }
+  return ranks;
 }
 
 function average(data: number[]): number {

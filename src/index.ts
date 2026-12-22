@@ -3,6 +3,7 @@ export {
   cosineSimilarity,
   pearsonCorrelationNumber,
   pearsonCorrelationString,
+  spearmanCorrelation,
 } from './pearson';
 export {
   findSimilarities,

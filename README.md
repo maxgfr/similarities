@@ -4,7 +4,7 @@ This package contains functions to find similarities between arrays:
 
 - **Common elements:** `findSimilarities`, `getPercentOfSimilarities` and `jaccardSimilarity`
 - **Numeric vectors:** `cosineSimilarity`
-- **Correlation of paired data:** `pearsonCorrelationNumber`/`pearsonCorrelationString`
+- **Correlation of paired data:** `pearsonCorrelationNumber`/`pearsonCorrelationString` and `spearmanCorrelation`
 
 **✨ Key Features:**
 - 🔒 **Type-safe**: Full TypeScript support with generics
@@ -124,6 +124,21 @@ const arrayB = ['c', 'b', 'a'];
 const result = pearsonCorrelationString(arrayA, arrayB);
 console.log(result);
 // Output: -1
+```
+
+## Spearman rank correlation coefficient
+
+The `spearmanCorrelation` function returns the Pearson correlation of the ranks. It measures how well the relation between two arrays is increasing (1) or decreasing (-1), even if it is not linear. Tied values share the average of their ranks. It is 0 by convention when all the values of an array are identical, and `NaN` when a value is `NaN`.
+
+```typescript
+import { spearmanCorrelation, pearsonCorrelationNumber } from 'similarities';
+
+const x = [1, 2, 3, 4, 5];
+const y = [1, 10, 100, 1000, 10000];
+console.log(spearmanCorrelation(x, y));
+// Output: 1
+console.log(pearsonCorrelationNumber(x, y).toFixed(4));
+// Output: 0.7597
 ```
 
 ## Error Handling
