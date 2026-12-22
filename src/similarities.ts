@@ -1,5 +1,23 @@
 import { combinations } from './combinations';
 
+/**
+ * Number of elements two arrays have in common, as a percentage of the length
+ * of the longer one.
+ *
+ * A repeated value counts as many times as it appears in both arrays, so the
+ * order of the arguments does not matter.
+ *
+ * @param arrayA - First array
+ * @param arrayB - Second array
+ * @returns The percentage, from 0 to 100. It is 0 when an array is empty
+ * @throws Error if an array is null or undefined
+ *
+ * @example
+ * ```typescript
+ * getPercentOfSimilarities(['a', 'b'], ['b', 'c', 'd', 'e']); // Returns 25
+ * getPercentOfSimilarities(['a', 'a'], ['a', 'b']); // Returns 50
+ * ```
+ */
 export function getPercentOfSimilarities<T>(arrayA: T[], arrayB: T[]): number {
   // Validate inputs
   if (!arrayA || !arrayB) {
@@ -9,24 +27,21 @@ export function getPercentOfSimilarities<T>(arrayA: T[], arrayB: T[]): number {
     return 0;
   }
 
+  // Count each value of arrayA, then use up one occurrence per match in arrayB
+  const remaining = new Map<T, number>();
+  arrayA.forEach((value) => {
+    remaining.set(value, (remaining.get(value) ?? 0) + 1);
+  });
   let matches = 0;
-  let res = 0;
-  if (arrayA.length > arrayB.length) {
-    // Use Set for O(n) lookup instead of O(n²)
-    const setB = new Set(arrayB);
-    for (let i = 0; i < arrayA.length; i++) {
-      if (setB.has(arrayA[i])) matches++;
+  arrayB.forEach((value) => {
+    const count = remaining.get(value) ?? 0;
+    if (count > 0) {
+      matches++;
+      remaining.set(value, count - 1);
     }
-    res = (matches / arrayA.length) * 100;
-  } else {
-    // Use Set for O(n) lookup instead of O(n²)
-    const setA = new Set(arrayA);
-    for (let i = 0; i < arrayB.length; i++) {
-      if (setA.has(arrayB[i])) matches++;
-    }
-    res = (matches / arrayB.length) * 100;
-  }
-  return res;
+  });
+
+  return (matches / Math.max(arrayA.length, arrayB.length)) * 100;
 }
 
 export interface SimilarityResult<T> {
@@ -48,7 +63,6 @@ export function findSimilarities<T>(
   const sortedA = [...arrayA].sort();
   const cmb = combinations(sortedA);
   cmb.forEach((item) => {
-    // No need to sort arrayB since we use Set for O(1) lookup
     const similarities = getPercentOfSimilarities(item, arrayB);
     result.push({
       item,

@@ -1,10 +1,13 @@
 # similarities
 
-This package contains functions to find similarities between arrays. Four functions are available: `findSimilarities`, `getPercentOfSimilarities` and `pearsonCorrelationNumber`/`pearsonCorrelationString`.
+This package contains functions to find similarities between arrays:
+
+- **Common elements:** `findSimilarities` and `getPercentOfSimilarities`
+- **Correlation of paired data:** `pearsonCorrelationNumber`/`pearsonCorrelationString`
 
 **✨ Key Features:**
 - 🔒 **Type-safe**: Full TypeScript support with generics
-- 🚀 **Performant**: O(n) lookups using Set instead of indexOf
+- 🚀 **Performant**: O(n) lookups using Set and Map instead of indexOf
 - 🛡️ **Robust**: Input validation and edge case handling
 - 💎 **Immutable**: No mutations of input arrays
 
@@ -51,6 +54,16 @@ import { getPercentOfSimilarities } from 'similarities';
 console.log(getPercentOfSimilarities(['a', 'b'], ['b', 'c', 'd', 'e']));
 // Output: 25
 ```
+
+Repeated values count as many times as they appear in both arrays, so the order of the arguments does not matter:
+
+```typescript
+getPercentOfSimilarities(['a', 'a'], ['a', 'b']); // 50: one 'a' in common out of 2
+getPercentOfSimilarities(['a', 'b'], ['a', 'a']); // 50
+getPercentOfSimilarities(['a', 'a', 'a', 'a'], ['a']); // 25: one 'a' in common out of 4
+```
+
+> **Note:** Up to version 1.1.2, every repetition matched as soon as the other array had the value once. These three calls returned 50, 100 and 100. The results only change for arrays with repeated values, here and in `findSimilarities`.
 
 ## Pearson correlation coefficient
 

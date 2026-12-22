@@ -36,6 +36,22 @@ describe('Similarities', () => {
       expect(result).toBe(100);
     });
 
+    it.each`
+      arrayA                       | arrayB                  | result
+      ${['a', 'a']}                | ${['a', 'b']}           | ${50}
+      ${['a', 'a', 'a', 'b']}      | ${['a', 'b', 'c', 'd']} | ${50}
+      ${['a', 'a', 'b', 'b', 'c']} | ${['b', 'a', 'a']}      | ${60}
+      ${['a', 'a', 'a', 'a']}      | ${['a']}                | ${25}
+      ${['a', 'a']}                | ${['a', 'a']}           | ${100}
+      ${[NaN, NaN]}                | ${[NaN, 1]}             | ${50}
+    `(
+      'should count repeated values in either order for $arrayA and $arrayB',
+      ({ arrayA, arrayB, result }) => {
+        expect(getPercentOfSimilarities(arrayA, arrayB)).toBe(result);
+        expect(getPercentOfSimilarities(arrayB, arrayA)).toBe(result);
+      },
+    );
+
     it('should handle arrays with different lengths correctly', () => {
       const result = getPercentOfSimilarities(['a'], ['a', 'b', 'c']);
       expect(result).toBe(33.33333333333333);
