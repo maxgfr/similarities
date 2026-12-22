@@ -1,3 +1,21 @@
+# [2.0.0](https://github.com/maxgfr/similarities/compare/v1.2.0...v2.0.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep correlations right for any finite value and NaN for the others ([b3fb6b6](https://github.com/maxgfr/similarities/commit/b3fb6b6e0dd991d7be18a59bd9cc53ae278b4064))
+* keep nested arrays whole and count the holes of sparse arrays ([bf6326d](https://github.com/maxgfr/similarities/commit/bf6326d6858167a93ecc5ee7d16301f9bcf53ff2))
+
+
+### Continuous Integration
+
+* read a ! after the commit type as a breaking change ([756c660](https://github.com/maxgfr/similarities/commit/756c660002ac9c13d934e32f909cdc0c9922b09d))
+
+
+### BREAKING CHANGES
+
+* was not released at all.
+
 # [1.2.0](https://github.com/maxgfr/similarities/compare/v1.1.2...v1.2.0) (2026-12-22)
 
 
