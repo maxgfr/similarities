@@ -1,3 +1,10 @@
+## [1.1.2](https://github.com/[secure]/[secure]/compare/v1.1.1...v1.1.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep Pearson correlations accurate for large, close or tiny values ([ee12702](https://github.com/[secure]/[secure]/commit/ee1270225557d524333db50465c305b215c3efda))
+
 # 1.0.0 (2022-12-15)
 
 
