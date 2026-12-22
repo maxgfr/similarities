@@ -17,6 +17,36 @@ describe('Pearson', () => {
       expect(result).toBe(0);
     });
 
+    // Expected values computed with exact rational arithmetic
+    it.each`
+      arrayA                                                          | arrayB             | result
+      ${[1e9 + 1, 1e9 + 2, 1e9 + 3]}                                  | ${[1, 2, 3]}       | ${1}
+      ${[1e9 + 1, 1e9 + 2, 1e9 + 3]}                                  | ${[3, 1, 2]}       | ${-0.5}
+      ${[1766361600000, 1766361601000, 1766361602000, 1766361603000]} | ${[1, 2, 3, 5]}    | ${0.9827076298239907}
+      ${[1e200, 2e200, 3e200]}                                        | ${[1, 2, 3]}       | ${1}
+      ${[1e-200, 2e-200, 3e-200]}                                     | ${[1, 2, 3]}       | ${1}
+      ${[0.1, 0.1, 0.1]}                                              | ${[0.7, 0.8, 0.7]} | ${0}
+    `(
+      'should stay accurate for $arrayA and $arrayB',
+      ({ arrayA, arrayB, result }) => {
+        expect(pearsonCorrelationNumber(arrayA, arrayB)).toBeCloseTo(
+          result,
+          12,
+        );
+      },
+    );
+
+    it('should never leave the [-1, 1] range', () => {
+      for (let i = 1; i < 500; i++) {
+        const data = [i / 7, i / 3, i / 11, i * 1.1];
+        expect(pearsonCorrelationNumber(data, data)).toBeLessThanOrEqual(1);
+      }
+    });
+
+    it('should return NaN when a value is NaN', () => {
+      expect(pearsonCorrelationNumber([1, NaN, 3], [1, 2, 3])).toBeNaN();
+    });
+
     it('should throw error for empty arrays', () => {
       expect(() => pearsonCorrelationNumber([], [])).toThrow(
         'Datasets cannot be empty',
@@ -57,6 +87,17 @@ describe('Pearson', () => {
       expect(result).toBe(0);
     });
 
+    it('should stay accurate for strings with a common prefix', () => {
+      const ids = ['account-1', 'account-2', 'account-3'].map(
+        (id) => `customer-${id}`,
+      );
+      expect(pearsonCorrelationString(ids, ids)).toBeCloseTo(1, 12);
+      expect(pearsonCorrelationString(ids, [...ids].reverse())).toBeCloseTo(
+        -1,
+        12,
+      );
+    });
+
     it('should throw error for empty arrays', () => {
       expect(() => pearsonCorrelationString([], [])).toThrow(
         'Arrays cannot be empty',
@@ -71,9 +112,9 @@ describe('Pearson', () => {
     });
 
     it('should throw error for arrays with different lengths', () => {
-      expect(() => pearsonCorrelationString(['a', 'b'], ['a', 'b', 'c'])).toThrow(
-        'The arrays must have the same length',
-      );
+      expect(() =>
+        pearsonCorrelationString(['a', 'b'], ['a', 'b', 'c']),
+      ).toThrow('The arrays must have the same length');
     });
   });
 });

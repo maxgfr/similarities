@@ -13,41 +13,7 @@ export function pearsonCorrelationNumber(
     throw new Error('The datasets must have the same length');
   }
 
-  // Calculate the sum of the products of the corresponding elements in the datasets
-  let sumProduct = 0;
-  for (let i = 0; i < data1.length; i++) {
-    sumProduct += data1[i] * data2[i];
-  }
-
-  // Calculate the sum of each dataset
-  let sumData1 = 0;
-  let sumData2 = 0;
-  for (let i = 0; i < data1.length; i++) {
-    sumData1 += data1[i];
-    sumData2 += data2[i];
-  }
-
-  // Calculate the sum of the squares of each dataset
-  let sumSquaresData1 = 0;
-  let sumSquaresData2 = 0;
-  for (let i = 0; i < data1.length; i++) {
-    sumSquaresData1 += data1[i] * data1[i];
-    sumSquaresData2 += data2[i] * data2[i];
-  }
-
-  // Calculate the Pearson correlation coefficient
-  const numerator = data1.length * sumProduct - sumData1 * sumData2;
-  const denominator = Math.sqrt(
-    (data1.length * sumSquaresData1 - sumData1 * sumData1) *
-      (data1.length * sumSquaresData2 - sumData2 * sumData2),
-  );
-
-  // Handle division by zero (when all values are identical)
-  if (denominator === 0) {
-    return 0;
-  }
-
-  return numerator / denominator;
+  return correlate(data1, data2);
 }
 
 export function pearsonCorrelationString(
@@ -65,46 +31,57 @@ export function pearsonCorrelationString(
     throw new Error('The arrays must have the same length');
   }
 
-  // Initialize the sum of the first array and the sum of the second array
-  let sum1 = 0;
-  let sum2 = 0;
+  return correlate(arr1.map(hashString), arr2.map(hashString));
+}
 
-  // Initialize the sum of squares of the first array and the sum of squares of the second array
-  let sum1Sq = 0;
-  let sum2Sq = 0;
-
-  // Initialize the sum of products of the two arrays
-  let pSum = 0;
-
-  // Loop through the arrays
-  for (let i = 0; i < arr1.length; i++) {
-    // Convert the current elements to numbers
-    const num1 = hashString(arr1[i]);
-    const num2 = hashString(arr2[i]);
-
-    // Update the sums and sum of squares
-    sum1 += num1;
-    sum2 += num2;
-    sum1Sq += num1 ** 2;
-    sum2Sq += num2 ** 2;
-    pSum += num1 * num2;
-  }
-
-  // Calculate the numerator of the Pearson correlation
-  const num = pSum - (sum1 * sum2) / arr1.length;
-
-  // Calculate the denominator of the Pearson correlation
-  const den = Math.sqrt(
-    (sum1Sq - sum1 ** 2 / arr1.length) * (sum2Sq - sum2 ** 2 / arr1.length),
-  );
-
-  // Handle division by zero (when all values are identical)
-  if (den === 0) {
+function correlate(data1: number[], data2: number[]): number {
+  // The correlation is undefined without variance: return 0 by convention
+  if (isConstant(data1) || isConstant(data2)) {
     return 0;
   }
 
-  // Return the Pearson correlation
-  return num / den;
+  const deviations1 = scaledDeviations(data1);
+  const deviations2 = scaledDeviations(data2);
+
+  let sumProduct = 0;
+  let sumSquares1 = 0;
+  let sumSquares2 = 0;
+  for (let i = 0; i < deviations1.length; i++) {
+    sumProduct += deviations1[i] * deviations2[i];
+    sumSquares1 += deviations1[i] * deviations1[i];
+    sumSquares2 += deviations2[i] * deviations2[i];
+  }
+
+  const correlation = sumProduct / Math.sqrt(sumSquares1 * sumSquares2);
+
+  // Rounding can push a perfect correlation just outside [-1, 1]
+  return Math.max(-1, Math.min(1, correlation));
+}
+
+function isConstant(data: number[]): boolean {
+  return data.every((value) => value === data[0]);
+}
+
+// Deviations from the mean, scaled so that the largest one is close to 1.
+// Subtracting the mean before squaring keeps the precision of values that are
+// large compared to their spread (timestamps, hashes). Scaling keeps the squares
+// in range, and a power of two does it without adding rounding.
+function scaledDeviations(data: number[]): number[] {
+  const mean = average(data);
+  const deviations = data.map((value) => value - mean);
+  // The computed mean is rounded: remove what is left of it
+  const residual = average(deviations);
+  const centered = deviations.map((deviation) => deviation - residual);
+  const largest = centered.reduce(
+    (max, deviation) => Math.max(max, Math.abs(deviation)),
+    0,
+  );
+  const scale = 2 ** Math.floor(Math.log2(largest));
+  return centered.map((deviation) => deviation / scale);
+}
+
+function average(data: number[]): number {
+  return data.reduce((sum, value) => sum + value, 0) / data.length;
 }
 
 // Helper function to hash a string to a number

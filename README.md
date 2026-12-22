@@ -62,7 +62,7 @@ const arrayE = [1, 2, 3, 4, 5];
 const arrayF = [1, 2, 3, 4, 6];
 const result3 = pearsonCorrelationNumber(arrayE, arrayF);
 console.log(result3);
-// Output: 0.99498743710662
+// Output: 0.9863939238321437
 ```
 
 It also works with strings.
