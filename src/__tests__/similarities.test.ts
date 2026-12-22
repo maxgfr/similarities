@@ -52,6 +52,19 @@ describe('Similarities', () => {
       },
     );
 
+    it('should count the holes of sparse arrays like undefined', () => {
+      /* eslint-disable no-sparse-arrays */
+      const sparse = [1, , 3];
+      expect(getPercentOfSimilarities(sparse, sparse)).toBe(100);
+      expect(getPercentOfSimilarities(sparse, [1, undefined, 3])).toBe(100);
+      expect(getPercentOfSimilarities([, , 1, 2], [, 1])).toBe(50);
+      expect(getPercentOfSimilarities([, 1], [, , 1, 2])).toBe(50);
+      expect(findSimilarities(sparse, sparse)[6].similarities).toBeCloseTo(
+        33.33,
+      );
+      /* eslint-enable no-sparse-arrays */
+    });
+
     it('should handle arrays with different lengths correctly', () => {
       const result = getPercentOfSimilarities(['a'], ['a', 'b', 'c']);
       expect(result).toBe(33.33333333333333);
@@ -96,6 +109,15 @@ describe('Similarities', () => {
         { item: ['b', 'c', 'd'], similarities: 50 },
         { item: ['c', 'd'], similarities: 50 },
         { item: ['d'], similarities: 25 },
+      ]);
+    });
+
+    it('should keep nested arrays as single elements', () => {
+      const [first, second] = [[1], [2]];
+      expect(findSimilarities([first, second], [first, second])).toEqual([
+        { item: [[1]], similarities: 50 },
+        { item: [[1], [2]], similarities: 100 },
+        { item: [[2]], similarities: 50 },
       ]);
     });
 

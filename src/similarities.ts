@@ -29,17 +29,18 @@ export function getPercentOfSimilarities<T>(arrayA: T[], arrayB: T[]): number {
 
   // Count each value of arrayA, then use up one occurrence per match in arrayB
   const remaining = new Map<T, number>();
-  arrayA.forEach((value) => {
+  // for...of also visits the holes of a sparse array, which count in its length
+  for (const value of arrayA) {
     remaining.set(value, (remaining.get(value) ?? 0) + 1);
-  });
+  }
   let matches = 0;
-  arrayB.forEach((value) => {
+  for (const value of arrayB) {
     const count = remaining.get(value) ?? 0;
     if (count > 0) {
       matches++;
       remaining.set(value, count - 1);
     }
-  });
+  }
 
   return (matches / Math.max(arrayA.length, arrayB.length)) * 100;
 }

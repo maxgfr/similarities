@@ -7,7 +7,7 @@ export function combinations<T>(arr: T[]): T[][] {
     // Loop through the result array
     for (let j = 0, len = result.length; j < len; j++) {
       // Add the current element to each existing combination
-      result.push(result[j].concat(arr[i]));
+      result.push([...result[j], arr[i]]);
     }
 
     // Add the current element as a single-element combination

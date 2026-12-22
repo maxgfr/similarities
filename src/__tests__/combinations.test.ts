@@ -35,4 +35,16 @@ describe('Combinatorics', () => {
     expect(result).toHaveLength(3);
     expect(result).toEqual([[1], [1, 2], [2]]);
   });
+
+  it('should keep nested arrays as single elements', () => {
+    expect(combinations([[1], [2, 3], []])).toEqual([
+      [[1]],
+      [[1], [2, 3]],
+      [[2, 3]],
+      [[1], []],
+      [[1], [2, 3], []],
+      [[2, 3], []],
+      [[]],
+    ]);
+  });
 });
