@@ -2,7 +2,7 @@
 
 This package contains functions to find similarities between arrays:
 
-- **Common elements:** `findSimilarities` and `getPercentOfSimilarities`
+- **Common elements:** `findSimilarities`, `getPercentOfSimilarities` and `jaccardSimilarity`
 - **Correlation of paired data:** `pearsonCorrelationNumber`/`pearsonCorrelationString`
 
 **✨ Key Features:**
@@ -64,6 +64,17 @@ getPercentOfSimilarities(['a', 'a', 'a', 'a'], ['a']); // 25: one 'a' in common 
 ```
 
 > **Note:** Up to version 1.1.2, every repetition matched as soon as the other array had the value once. These three calls returned 50, 100 and 100. The results only change for arrays with repeated values, here and in `findSimilarities`.
+
+## Jaccard similarity
+
+The `jaccardSimilarity` function takes the arrays as sets, and returns the number of distinct elements they share divided by the number of distinct elements in either: from 0 (nothing in common) to 1 (same elements). Order and repetitions do not matter. Two empty arrays give 0 by convention.
+
+```typescript
+import { jaccardSimilarity } from 'similarities';
+
+console.log(jaccardSimilarity(['a', 'b', 'c'], ['b', 'c', 'd']));
+// Output: 0.5
+```
 
 ## Pearson correlation coefficient
 
