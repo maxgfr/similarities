@@ -3,6 +3,7 @@
 This package contains functions to find similarities between arrays:
 
 - **Common elements:** `findSimilarities`, `getPercentOfSimilarities` and `jaccardSimilarity`
+- **Numeric vectors:** `cosineSimilarity`
 - **Correlation of paired data:** `pearsonCorrelationNumber`/`pearsonCorrelationString`
 
 **✨ Key Features:**
@@ -74,6 +75,17 @@ import { jaccardSimilarity } from 'similarities';
 
 console.log(jaccardSimilarity(['a', 'b', 'c'], ['b', 'c', 'd']));
 // Output: 0.5
+```
+
+## Cosine similarity
+
+The `cosineSimilarity` function returns the cosine of the angle between two vectors of the same length: 1 for the same direction, 0 for a right angle, -1 for opposite directions. A vector of zeros gives 0 by convention.
+
+```typescript
+import { cosineSimilarity } from 'similarities';
+
+console.log(cosineSimilarity([1, 2, 3], [4, 5, 6]).toFixed(4));
+// Output: 0.9746
 ```
 
 ## Pearson correlation coefficient
