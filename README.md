@@ -1,6 +1,6 @@
 # similarities
 
-This package contains functions to find similarities between arrays. Three functions are available: `findSimilarities` and `pearsonCorrelationNumber`/`pearsonCorrelationString`.
+This package contains functions to find similarities between arrays. Four functions are available: `findSimilarities`, `getPercentOfSimilarities` and `pearsonCorrelationNumber`/`pearsonCorrelationString`.
 
 **✨ Key Features:**
 - 🔒 **Type-safe**: Full TypeScript support with generics
@@ -20,6 +20,8 @@ The `findSimilarities` function takes in two arrays, arrayA and arrayB, and retu
 
 > **Note:** This function uses default sorting (lexicographic). For arrays with numeric values, results are sorted as strings (e.g., `[1, 10, 2]`). This is typically used with string arrays.
 
+> **Note:** An array of `n` elements has `2^n - 1` combinations, so the result doubles in size with each element of arrayA. Keep arrayA under about 20 elements.
+
 ```typescript
 import { findSimilarities } from 'similarities';
 
@@ -37,6 +39,17 @@ console.log(result);
 //   { item: ['cat', 'dog'], similarities: 0 },
 //   { item: ['dog'], similarities: 0 },
 // ]
+```
+
+## Percentage of similarities between two arrays
+
+The `getPercentOfSimilarities` function returns the number of common elements as a percentage of the longer array.
+
+```typescript
+import { getPercentOfSimilarities } from 'similarities';
+
+console.log(getPercentOfSimilarities(['a', 'b'], ['b', 'c', 'd', 'e']));
+// Output: 25
 ```
 
 ## Pearson correlation coefficient
@@ -100,7 +113,7 @@ pearsonCorrelationNumber([5, 5, 5], [10, 10, 10]);
 Full generic type support for type safety:
 
 ```typescript
-import { findSimilarities, SimilarityResult } from 'similarities';
+import { findSimilarities, type SimilarityResult } from 'similarities';
 
 // Strongly typed with generics
 const result: SimilarityResult<string>[] = findSimilarities(
