@@ -1,5 +1,7 @@
 import { pearsonCorrelationNumber, pearsonCorrelationString } from '../pearson';
 
+const { MAX_VALUE, MIN_VALUE } = Number;
+
 describe('Pearson', () => {
   describe('pearsonCorrelationNumber', () => {
     it.each`
@@ -36,15 +38,79 @@ describe('Pearson', () => {
       },
     );
 
+    // Expected values computed with Python: exact deviations and sums of products
+    // with fractions.Fraction, square roots with decimal.Decimal (50 digits)
+    it.each([
+      [[1e308, 1.1e308], [1, 2], 1],
+      [[0, MIN_VALUE], [0, 1], 1],
+      [[MAX_VALUE, -MAX_VALUE, MAX_VALUE], [1, 2, 4], 0.18898223650461363],
+      [
+        [1e308, 1.2e308, 1.7e308],
+        [3 * MIN_VALUE, MIN_VALUE, 2 * MIN_VALUE],
+        -0.27735009811261446,
+      ],
+      [
+        [MIN_VALUE, 3 * MIN_VALUE, 2 * MIN_VALUE, 7 * MIN_VALUE],
+        [1, 2, 3, 4],
+        0.8344971792454872,
+      ],
+      [[1e308, 1.5e308, -1e308, 1e-320], [4, 1, 2, 3], -0.058222250973958195],
+    ])(
+      'should handle the limits of a double for %j and %j',
+      (arrayA, arrayB, result) => {
+        const negated = arrayB.map((value) => -value);
+        expect(pearsonCorrelationNumber(arrayA, arrayB)).toBeCloseTo(
+          result,
+          14,
+        );
+        expect(pearsonCorrelationNumber(arrayB, arrayA)).toBeCloseTo(
+          result,
+          14,
+        );
+        expect(pearsonCorrelationNumber(arrayA, negated)).toBeCloseTo(
+          -result,
+          14,
+        );
+      },
+    );
+
+    it('should clamp a coefficient that rounding pushes out of [-1, 1]', () => {
+      // Without the clamp: 1.0000000000000002 and -1.0000000000000002
+      expect(pearsonCorrelationNumber([0, 1, 4], [0, 0.2, 0.8])).toBe(1);
+      expect(pearsonCorrelationNumber([0, 1, 4], [0, -0.2, -0.8])).toBe(-1);
+    });
+
     it('should never leave the [-1, 1] range', () => {
       for (let i = 1; i < 500; i++) {
         const data = [i / 7, i / 3, i / 11, i * 1.1];
+        const scaled = data.map((value) => value * 0.3);
+        const opposite = data.map((value) => value * -0.3);
         expect(pearsonCorrelationNumber(data, data)).toBeLessThanOrEqual(1);
+        expect(pearsonCorrelationNumber(data, scaled)).toBeLessThanOrEqual(1);
+        expect(pearsonCorrelationNumber(data, opposite)).toBeGreaterThanOrEqual(
+          -1,
+        );
       }
     });
 
     it('should return NaN when a value is NaN', () => {
       expect(pearsonCorrelationNumber([1, NaN, 3], [1, 2, 3])).toBeNaN();
+    });
+
+    it.each([
+      ['NaN', [1, NaN]],
+      ['only NaN', [NaN, NaN]],
+      ['Infinity', [1, Infinity]],
+      ['only Infinity', [Infinity, Infinity]],
+      ['-Infinity', [-Infinity, 1]],
+      // eslint-disable-next-line no-sparse-arrays
+      ['a hole', [5, , 5] as number[]],
+      ['a nested array', [[1], [2]] as unknown as number[]],
+    ])('should not hide %s behind a constant dataset', (_, data) => {
+      const constant = data.length === 3 ? [1, 1, 1] : [1, 1];
+      expect(pearsonCorrelationNumber(data, constant)).toBeNaN();
+      expect(pearsonCorrelationNumber(constant, data)).toBeNaN();
+      expect(pearsonCorrelationNumber(data, data)).toBeNaN();
     });
 
     it('should throw error for empty arrays', () => {
@@ -85,6 +151,13 @@ describe('Pearson', () => {
         ['different', 'different', 'different'],
       );
       expect(result).toBe(0);
+    });
+
+    it.each([
+      [['é', 'é']],
+      [['Aa', 'BB']], // Different texts with the same hash
+    ])('should return 0 for %j on both sides, as documented', (texts) => {
+      expect(pearsonCorrelationString(texts, texts)).toBe(0);
     });
 
     it('should stay accurate for strings with a common prefix', () => {

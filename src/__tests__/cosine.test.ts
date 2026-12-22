@@ -23,6 +23,8 @@ describe('cosineSimilarity', () => {
     expect(cosineSimilarity([1, 2], [0, 0])).toBe(0);
     expect(cosineSimilarity([0, 0], [NaN, 2])).toBeNaN();
     expect(cosineSimilarity([Infinity, 1], [1, 2])).toBeNaN();
+    // eslint-disable-next-line no-sparse-arrays
+    expect(cosineSimilarity([0, , 0] as number[], [1, 2, 3])).toBeNaN();
   });
 
   it('should reject invalid vectors', () => {

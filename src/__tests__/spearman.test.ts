@@ -32,6 +32,16 @@ describe('spearmanCorrelation', () => {
     expect(spearmanCorrelation([5], [3])).toBe(0);
     expect(spearmanCorrelation([1, NaN, 3], [1, 2, 3])).toBeNaN();
     expect(spearmanCorrelation([1, 2, 3], [1, 2, NaN])).toBeNaN();
+    expect(spearmanCorrelation([5, 5, 5], [1, 2, NaN])).toBeNaN();
+  });
+
+  it('should return NaN when a value is missing', () => {
+    // eslint-disable-next-line no-sparse-arrays
+    const sparse = [5, , 5] as number[];
+    expect(spearmanCorrelation(sparse, [1, 2, 3])).toBeNaN();
+    expect(spearmanCorrelation([5, 5, 5], sparse)).toBeNaN();
+    const missing = [5, null, undefined] as unknown as number[];
+    expect(spearmanCorrelation(missing, [1, 2, 3])).toBeNaN();
   });
 
   it('should not mutate the datasets', () => {

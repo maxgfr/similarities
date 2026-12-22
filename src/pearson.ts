@@ -36,6 +36,7 @@ export function pearsonCorrelationString(
  * @param data2 - Second dataset, paired with the first one by position
  * @returns The coefficient, from -1 to 1. It is 0 by convention when all the
  *          values of a dataset are identical, and NaN when a value is NaN
+ *          or missing
  * @throws Error if the datasets are empty, missing or of different lengths
  *
  * @example
@@ -46,8 +47,13 @@ export function pearsonCorrelationString(
 export function spearmanCorrelation(data1: number[], data2: number[]): number {
   validateDatasets(data1, data2);
 
-  // NaN has no rank
-  if (data1.some(Number.isNaN) || data2.some(Number.isNaN)) {
+  // NaN and missing values have no rank. The copy turns the holes of a sparse
+  // array, which some() skips, into undefined
+  if (
+    [...data1, ...data2].some(
+      (value) => typeof value !== 'number' || Number.isNaN(value),
+    )
+  ) {
     return NaN;
   }
 
@@ -74,7 +80,7 @@ export function spearmanCorrelation(data1: number[], data2: number[]): number {
 export function cosineSimilarity(vector1: number[], vector2: number[]): number {
   validateDatasets(vector1, vector2);
 
-  if (!vector1.every(Number.isFinite) || !vector2.every(Number.isFinite)) {
+  if (!allFinite(vector1, vector2)) {
     return NaN;
   }
   // The angle with a zero vector is undefined: return 0 by convention
@@ -98,12 +104,17 @@ function validateDatasets(data1: number[], data2: number[]): void {
 }
 
 function correlate(data1: number[], data2: number[]): number {
+  if (!allFinite(data1, data2)) {
+    return NaN;
+  }
   // The correlation is undefined without variance: return 0 by convention
   if (isConstant(data1) || isConstant(data2)) {
     return 0;
   }
 
-  return cosine(scale(center(data1)), scale(center(data2)));
+  // Scaling first: the sum of the values can be out of the range of a double,
+  // and the mean of very small ones has too few digits
+  return cosine(center(scale(data1)), center(scale(data2)));
 }
 
 function cosine(vector1: number[], vector2: number[]): number {
@@ -120,6 +131,11 @@ function cosine(vector1: number[], vector2: number[]): number {
 
   // Rounding can push a perfect correlation just outside [-1, 1]
   return Math.max(-1, Math.min(1, result));
+}
+
+function allFinite(data1: number[], data2: number[]): boolean {
+  // The copy turns the holes of a sparse array, which every() skips, into undefined
+  return [...data1, ...data2].every(Number.isFinite);
 }
 
 function isConstant(data: number[]): boolean {
